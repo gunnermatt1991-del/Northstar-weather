@@ -73,12 +73,12 @@ jobs:
             const z = 5, lat = 52.3984, lon = -0.7283, n = 2 ** z;
             const x = Math.floor((lon + 180) / 360 * n);
             const y = Math.floor((1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * n);
-            const tileUrl = manifest.host + frame.path + "/256/" + z + "/" + x + "/" + y + "/2/1_1.png";
+            const tileUrl = manifest.host + frame.path + "/512/" + z + "/" + x + "/" + y + "/2/0_1.png";
             const tile = await fetch(tileUrl, { cache: "no-store" });
             const bytes = await tile.arrayBuffer();
             const type = tile.headers.get("content-type") || "";
             console.log(JSON.stringify({ provider: "rainviewer-tile", status: tile.status, contentType: type, bytes: bytes.byteLength, frame: frame.path, tile: [z, x, y] }));
-            if (!tile.ok || !type.includes("image/png") || bytes.byteLength < 100) throw Error("RainViewer radar tile failed");
+            if (!tile.ok || !type.includes("image/png") || bytes.byteLength < 100 || bytes.readUInt32BE(16) !== 512 || bytes.readUInt32BE(20) !== 512) throw Error("RainViewer 512px radar tile failed");
           }
           await checkRadarTiles();
           NODE
