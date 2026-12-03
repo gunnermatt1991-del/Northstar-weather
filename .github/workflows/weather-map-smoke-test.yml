@@ -78,7 +78,7 @@ jobs:
             const bytes = await tile.arrayBuffer();
             const type = tile.headers.get("content-type") || "";
             console.log(JSON.stringify({ provider: "rainviewer-tile", status: tile.status, contentType: type, bytes: bytes.byteLength, frame: frame.path, tile: [z, x, y] }));
-            if (!tile.ok || !type.includes("image/png") || bytes.byteLength < 100 || bytes.readUInt32BE(16) !== 512 || bytes.readUInt32BE(20) !== 512) throw Error("RainViewer 512px radar tile failed");
+            const image = new DataView(bytes);\n            if (!tile.ok || !type.includes("image/png") || bytes.byteLength < 100 || image.getUint32(16) !== 512 || image.getUint32(20) !== 512) throw Error("RainViewer 512px radar tile failed");
           }
           await checkRadarTiles();
           NODE
