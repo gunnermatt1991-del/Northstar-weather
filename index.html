@@ -700,12 +700,12 @@ renderSevenDay(day,h);alerts(d);loadOfficialWarnings();renderFog(d);dailyBriefin
 
 function renderSevenDay(day,hourly){
  const box=$("forecast"),times=Array.isArray(day?.time)?day.time:[],highs=[...(day?.temperature_2m_max||[])],lows=[...(day?.temperature_2m_min||[])],codes=day?.weather_code||[],rain=day?.precipitation_probability_max||[];
- // Derive the displayed daily extrema from the matching hourly forecast.
+ // For future dates require at least half a day of matching hourly values; when available, these hourly extrema override the separate daily endpoint.
  const byDay=new Map();
  if(Array.isArray(hourly?.time)&&Array.isArray(hourly?.temperature_2m)){
   hourly.time.forEach((stamp,index)=>{const date=String(stamp).slice(0,10),value=Number(hourly.temperature_2m[index]);if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)||!Number.isFinite(value))return;if(!byDay.has(date))byDay.set(date,[]);byDay.get(date).push(value)});
  }
- times.forEach((date,index)=>{const samples=byDay.get(String(date).slice(0,10))||[];if(samples.length>=4){highs[index]=Math.max(...samples);lows[index]=Math.min(...samples)}});
+ times.forEach((date,index)=>{const samples=byDay.get(String(date).slice(0,10))||[];if(samples.length>=12){highs[index]=Math.max(...samples);lows[index]=Math.min(...samples)}});
  const count=Math.min(7,times.length,highs.length,lows.length,codes.length);
  if(!count){box.innerHTML='<div class="muted" style="padding:12px">The 7-day forecast is temporarily unavailable. Please try again shortly.</div>';return;}
  const validHigh=highs.slice(0,count).map(Number).filter(Number.isFinite),validLow=lows.slice(0,count).map(Number).filter(Number.isFinite);
