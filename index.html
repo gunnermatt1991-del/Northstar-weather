@@ -552,8 +552,12 @@ function reconcileDailyWithHourly(data){
   if(samples.length<18)return;
   const hourlyMin=Math.min(...samples),hourlyMax=Math.max(...samples);
   const dailyMin=Number(nextDaily.temperature_2m_min[index]),dailyMax=Number(nextDaily.temperature_2m_max[index]);
-  if(Number.isFinite(dailyMin)&&Math.abs(dailyMin-hourlyMin)>=2.5){nextDaily.temperature_2m_min[index]=hourlyMin;corrected++}
-  if(Number.isFinite(dailyMax)&&Math.abs(dailyMax-hourlyMax)>=2.5){nextDaily.temperature_2m_max[index]=hourlyMax;corrected++}
+  // Use the hourly series as the source of truth for the displayed daily
+  // extrema whenever it contains a near-complete local day. Do not leave a
+  // conflicting daily min/max in place just because the discrepancy is under
+  // an arbitrary threshold.
+  if(Number.isFinite(dailyMin)&&Math.abs(dailyMin-hourlyMin)>0.1){nextDaily.temperature_2m_min[index]=hourlyMin;corrected++}
+  if(Number.isFinite(dailyMax)&&Math.abs(dailyMax-hourlyMax)>0.1){nextDaily.temperature_2m_max[index]=hourlyMax;corrected++}
  });
  if(corrected){data.daily=nextDaily;window.__northstarDailyReconciled=true}
  return data;
