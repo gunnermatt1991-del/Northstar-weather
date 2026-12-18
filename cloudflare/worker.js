@@ -94,8 +94,34 @@ export default {
     // browser navigation (some mobile browsers attach an Origin header even to
     // top-level navigations). All state-changing endpoints remain origin-locked.
     const readOnlyHealth = request.method === "GET" && url.pathname === "/health";
+    const readOnlyWarningsFeed = request.method === "GET" && url.pathname === "/warnings/rss";
     const readOnlyPublicKey = request.method === "GET" && url.pathname === "/vapid-public-key" && !origin;
-    if (!allowed(request) && !readOnlyHealth && !readOnlyPublicKey) return fail("Origin not allowed.", 403);
+    if (!allowed(request) && !readOnlyHealth && !readOnlyPublicKey && !readOnlyWarningsFeed) return fail("Origin not allowed.", 403);
+
+    // Fresh proxy for the official Met Office UK warning RSS feed.
+    // Avoid third-party RSS conversion services, which can serve stale items.
+    if (request.method === "GET" && url.pathname === "/warnings/rss") {
+      try {
+        const upstream = await fetch("https://www.metoffice.gov.uk/public/data/PWSCache/WarningsRSS/Region/UK", {
+          headers: {
+            "accept": "application/rss+xml, application/xml, text/xml",
+            "user-agent": "NorthstarWeather/1.0 (+https://github.com/gunnermatt1991-del/Northstar-weather)",
+            "referer": "https://www.metoffice.gov.uk/weather/warnings-and-advice/uk-warnings"
+          }
+        });
+        if (!upstream.ok) throw new Error("Met Office RSS returned HTTP " + upstream.status);
+        return new Response(await upstream.text(), { status: 200, headers: {
+          "content-type": "application/rss+xml; charset=utf-8",
+          "cache-control": "public, max-age=60",
+          "access-control-allow-origin": "*",
+          "access-control-allow-methods": "GET, OPTIONS",
+          "vary": "Origin"
+        }});
+      } catch (error) {
+        console.error("Met Office warning RSS proxy failed", error);
+        return json({ error: "The live Met Office warning feed could not be reached." }, 502);
+      }
+    }
 
     if (request.method === "GET" && (url.pathname === "/health" || url.pathname === "/")) {
       return json({
@@ -162,10 +188,15 @@ export default {
       const serveStale = async () => {
         const stale = await cache.match(staleCacheKey);
         if (!stale) return null;
+        const storedAt = Number(stale.headers.get("x-northstar-stored-at") || 0);
+        // Never present an old fallback forecast as current. Legacy cache
+        // entries have no timestamp and are deliberately rejected.
+        if (!storedAt || Date.now() - storedAt > 30 * 60 * 1000) return null;
         const headers = new Headers(stale.headers);
         headers.set("access-control-allow-origin", "*");
         headers.set("vary", "Origin");
         headers.set("x-northstar-cache", "STALE");
+        headers.set("cache-control", "no-store");
         headers.set("warning", '110 - "Response is stale"');
         return new Response(stale.body, { status: 200, headers });
       };
@@ -234,7 +265,8 @@ export default {
         storedHeaders.delete("x-northstar-cache");
         const staleHeaders = new Headers(storedHeaders);
         // Keep the last successful forecast available for a full week if the upstream provider rate-limits.
-        staleHeaders.set("cache-control", "public, max-age=604800");
+        staleHeaders.set("cache-control", "public, max-age=1800");
+        staleHeaders.set("x-northstar-stored-at", String(Date.now()));
         // Fresh and fallback cache writes run in the background.
         ctx.waitUntil(Promise.all([
           cache.put(cacheKey, new Response(response.clone().body, {
