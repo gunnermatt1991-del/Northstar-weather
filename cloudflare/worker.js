@@ -188,10 +188,15 @@ export default {
       const serveStale = async () => {
         const stale = await cache.match(staleCacheKey);
         if (!stale) return null;
+        const storedAt = Number(stale.headers.get("x-northstar-stored-at") || 0);
+        // Never present an old fallback forecast as current. Legacy cache
+        // entries have no timestamp and are deliberately rejected.
+        if (!storedAt || Date.now() - storedAt > 30 * 60 * 1000) return null;
         const headers = new Headers(stale.headers);
         headers.set("access-control-allow-origin", "*");
         headers.set("vary", "Origin");
         headers.set("x-northstar-cache", "STALE");
+        headers.set("cache-control", "no-store");
         headers.set("warning", '110 - "Response is stale"');
         return new Response(stale.body, { status: 200, headers });
       };
@@ -260,7 +265,8 @@ export default {
         storedHeaders.delete("x-northstar-cache");
         const staleHeaders = new Headers(storedHeaders);
         // Keep the last successful forecast available for a full week if the upstream provider rate-limits.
-        staleHeaders.set("cache-control", "public, max-age=604800");
+        staleHeaders.set("cache-control", "public, max-age=1800");
+        staleHeaders.set("x-northstar-stored-at", String(Date.now()));
         // Fresh and fallback cache writes run in the background.
         ctx.waitUntil(Promise.all([
           cache.put(cacheKey, new Response(response.clone().body, {
