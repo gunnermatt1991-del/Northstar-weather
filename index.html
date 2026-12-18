@@ -563,7 +563,7 @@ function reconcileDailyWithHourly(data){
  return data;
 }
 async function load(){updateLocationSettingsUI();const alertLocation=$("alertLocationName");if(alertLocation)alertLocation.textContent="Alerts will follow "+(place.country?place.name+", "+place.country:place.name)+".";
-window.__northstarUsingStaleData=false;$("notice").style.display="none";$("app").style.opacity=".65";try{const p={latitude:place.lat,longitude:place.lon,current:"temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,visibility",hourly:"temperature_2m,precipitation_probability,precipitation,weather_code,is_day,visibility",minutely_15:"precipitation,rain",forecast_minutely_15:8,daily:"weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max,precipitation_sum,snowfall_sum,wind_speed_10m_max",forecast_days:7,timezone:"auto",wind_speed_unit:"kmh"};const proxy=new URL("https://northstar-weather-alerts.gunnermatt1991.workers.dev/weather/forecast"),direct=new URL("https://api.open-meteo.com/v1/forecast");Object.entries(p).forEach(([k,v])=>{proxy.searchParams.set(k,v);direct.searchParams.set(k,v)});weather=await northstarJson(direct,proxy);weather=reconcileDailyWithHourly(weather);render();loadHomeWarning();loadStationObservations();minuteCast(weather);$("app").style.opacity="1";if(window.__northstarModelsRequested&&!modelTrendLoading)loadModelConfidence();if(window.__northstarUsingStaleData)notice("Connection issue: showing your last saved forecast. We'll refresh it when service returns.");else if(window.__northstarUsingAlternateData)notice("Open-Meteo is temporarily unavailable. Showing a backup forecast from MET Norway.")}catch(e){$("app").style.opacity="1";notice("Forecast unavailable: "+(e.message||"Please check your connection and try again."))}}
+window.__northstarUsingStaleData=false;$("notice").style.display="none";$("app").style.opacity=".65";try{const p={latitude:place.lat,longitude:place.lon,current:"temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,visibility",hourly:"temperature_2m,precipitation_probability,precipitation,weather_code,is_day,visibility",minutely_15:"precipitation,rain",forecast_minutely_15:8,daily:"weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max,precipitation_sum,snowfall_sum,wind_speed_10m_max",forecast_days:7,timezone:"auto",wind_speed_unit:"kmh"};const proxy=new URL("https://northstar-weather-alerts.gunnermatt1991.workers.dev/weather/forecast"),direct=new URL("https://api.open-meteo.com/v1/forecast");Object.entries(p).forEach(([k,v])=>{proxy.searchParams.set(k,v);direct.searchParams.set(k,v)});weather=await northstarJson(direct,proxy);weather=reconcileDailyWithHourly(weather);window.__northstarModelDaily=null;render();loadModelDailyForecast();loadHomeWarning();loadStationObservations();minuteCast(weather);$("app").style.opacity="1";if(window.__northstarModelsRequested&&!modelTrendLoading)loadModelConfidence();if(window.__northstarUsingStaleData)notice("Connection issue: showing your last saved forecast. We'll refresh it when service returns.");else if(window.__northstarUsingAlternateData)notice("Open-Meteo is temporarily unavailable. Showing a backup forecast from MET Norway.")}catch(e){$("app").style.opacity="1";notice("Forecast unavailable: "+(e.message||"Please check your connection and try again."))}}
 
 
 async function loadStationObservations(){
@@ -698,14 +698,35 @@ function render(){const d=weather,c=d.current,h=d.hourly,day=d.daily,n=new Date(
 let s=h.time.findIndex(t=>t>=c.time);if(s<0)s=0;$("hours").innerHTML=Array.from({length:24},(_,i)=>{let j=s+i;if(j>=h.time.length)return"";return '<div class="hour"><div class="time">'+(i===0?"Now":tm(h.time[j]))+'</div><div class="ico">'+icon(h.weather_code[j],h.is_day[j])+'</div><strong>'+Math.round(h.temperature_2m[j])+'°</strong><small>'+(h.precipitation_probability[j]??0)+'% rain</small></div>'}).join("");
 renderSevenDay(day,h);alerts(d);loadOfficialWarnings();renderFog(d);dailyBriefing(d);charts("24");updateDayNightIcon()}
 
+async function loadModelDailyForecast(){
+ const models=[{id:"ecmwf_ifs025",name:"ECMWF"},{id:"ncep_gfs_global",name:"GFS"},{id:"icon_global",name:"ICON"}];
+ try{
+  const q=new URLSearchParams({latitude:String(place.lat),longitude:String(place.lon),daily:"temperature_2m_max,temperature_2m_min",forecast_days:"7",timezone:"auto",models:models.map(m=>m.id).join(",")});
+  const direct="https://api.open-meteo.com/v1/forecast?"+q.toString();
+  const proxy="https://northstar-weather-alerts.gunnermatt1991.workers.dev/weather/forecast?"+q.toString();
+  const data=await northstarModelJson(proxy,direct,25000),daily=data?.daily;
+  if(!Array.isArray(daily?.time)||!daily.time.length)throw Error("No daily model timeline returned");
+  const series=models.map(m=>({name:m.name,high:daily["temperature_2m_max_"+m.id],low:daily["temperature_2m_min_"+m.id]})).filter(m=>Array.isArray(m.high)&&Array.isArray(m.low));
+  if(series.length<2)throw Error("Fewer than two independent model forecasts were returned");
+  const median=values=>{const sorted=values.filter(Number.isFinite).sort((a,b)=>a-b);if(!sorted.length)return NaN;const mid=Math.floor(sorted.length/2);return sorted.length%2?sorted[mid]:(sorted[mid-1]+sorted[mid])/2};
+  const high=[],low=[];
+  daily.time.forEach((date,i)=>{high.push(median(series.map(m=>Number(m.high[i]))));low.push(median(series.map(m=>Number(m.low[i]))))});
+  window.__northstarModelDaily={time:daily.time,high,low,source:series.map(m=>m.name)};
+  if(weather?.daily)renderSevenDay(weather.daily,weather.hourly);
+ }catch(error){
+  window.__northstarModelDaily=null;
+  if(weather?.daily)renderSevenDay(weather.daily,weather.hourly);
+  console.warn("Northstar multi-model daily temperatures unavailable:",error);
+ }
+}
 function renderSevenDay(day,hourly){
- const box=$("forecast"),times=Array.isArray(day?.time)?day.time:[],highs=[...(day?.temperature_2m_max||[])],lows=[...(day?.temperature_2m_min||[])],codes=day?.weather_code||[],rain=day?.precipitation_probability_max||[];
- // Derive the displayed daily extrema from the matching hourly forecast.
- const byDay=new Map();
+ const box=$("forecast"),times=Array.isArray(day?.time)?day.time:[],modelDaily=window.__northstarModelDaily,modelMatches=!!(modelDaily&&Array.isArray(modelDaily.time)&&modelDaily.time.length>=2),highs=modelMatches?[...modelDaily.high]:[...(day?.temperature_2m_max||[])],lows=modelMatches?[...modelDaily.low]:[...(day?.temperature_2m_min||[])],codes=day?.weather_code||[],rain=day?.precipitation_probability_max||[];
+ // Prefer the median of independent ECMWF, GFS and ICON daily forecasts when at least two models are available.
+ if(modelMatches){const label=document.createElement("div");label.className="muted";label.style.cssText="font-size:10px;margin:0 0 8px 2px";label.textContent="Daily temperatures: "+modelDaily.source.join(" · ")+" multi-model median";box.replaceChildren(label);}\n const byDay=new Map();
  if(Array.isArray(hourly?.time)&&Array.isArray(hourly?.temperature_2m)){
   hourly.time.forEach((stamp,index)=>{const date=String(stamp).slice(0,10),value=Number(hourly.temperature_2m[index]);if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)||!Number.isFinite(value))return;if(!byDay.has(date))byDay.set(date,[]);byDay.get(date).push(value)});
  }
- times.forEach((date,index)=>{const samples=byDay.get(String(date).slice(0,10))||[];if(samples.length>=4){highs[index]=Math.max(...samples);lows[index]=Math.min(...samples)}});
+ times.forEach((date,index)=>{const samples=byDay.get(String(date).slice(0,10))||[];if(!modelMatches&&samples.length>=12){highs[index]=Math.max(...samples);lows[index]=Math.min(...samples)}});
  const count=Math.min(7,times.length,highs.length,lows.length,codes.length);
  if(!count){box.innerHTML='<div class="muted" style="padding:12px">The 7-day forecast is temporarily unavailable. Please try again shortly.</div>';return;}
  const validHigh=highs.slice(0,count).map(Number).filter(Number.isFinite),validLow=lows.slice(0,count).map(Number).filter(Number.isFinite);
