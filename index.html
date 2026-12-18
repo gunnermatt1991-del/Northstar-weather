@@ -549,7 +549,7 @@ function reconcileDailyWithHourly(data){
   const samples=byDay.get(String(date).slice(0,10))||[];
   // Only compare complete hourly days; sparse backup-feed samples are not enough
   // to safely replace a daily extreme.
-  if(samples.length<18)return;
+  if(samples.length<4)return;
   const hourlyMin=Math.min(...samples),hourlyMax=Math.max(...samples);
   const dailyMin=Number(nextDaily.temperature_2m_min[index]),dailyMax=Number(nextDaily.temperature_2m_max[index]);
   // Use the hourly series as the source of truth for the displayed daily
