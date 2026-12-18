@@ -701,7 +701,7 @@ renderSevenDay(day,h);alerts(d);loadOfficialWarnings();renderFog(d);dailyBriefin
 async function loadModelDailyForecast(){
  const models=[{id:"ecmwf_ifs025",name:"ECMWF"},{id:"ncep_gfs_global",name:"GFS"},{id:"icon_global",name:"ICON"}];
  try{
-  const q=new URLSearchParams({latitude:String(place.lat),longitude:String(place.lon),daily:"temperature_2m_max,temperature_2m_min",forecast_days:"7",timezone:"auto",models:models.map(m=>m.id).join(",")});
+  const q=new URLSearchParams({latitude:String(place.lat),longitude:String(place.lon),daily:"temperature_2m_max,temperature_2m_min",hourly:"temperature_2m",forecast_days:"7",timezone:"auto",models:models.map(m=>m.id).join(",")});
   const direct="https://api.open-meteo.com/v1/forecast?"+q.toString();
   const proxy="https://northstar-weather-alerts.gunnermatt1991.workers.dev/weather/forecast?"+q.toString();
   const data=await northstarModelJson(proxy,direct,25000),daily=data?.daily;
