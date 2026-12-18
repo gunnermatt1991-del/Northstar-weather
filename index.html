@@ -722,7 +722,7 @@ async function loadModelDailyForecast(){
 function renderSevenDay(day,hourly){
  const box=$("forecast"),times=Array.isArray(day?.time)?day.time:[],modelDaily=window.__northstarModelDaily,modelMatches=!!(modelDaily&&Array.isArray(modelDaily.time)&&modelDaily.time.length>=2),highs=modelMatches?[...modelDaily.high]:[...(day?.temperature_2m_max||[])],lows=modelMatches?[...modelDaily.low]:[...(day?.temperature_2m_min||[])],codes=day?.weather_code||[],rain=day?.precipitation_probability_max||[];
  // Prefer the median of independent ECMWF, GFS and ICON daily forecasts when at least two models are available.
- if(modelMatches){const label=document.createElement("div");label.className="muted";label.style.cssText="font-size:10px;margin:0 0 8px 2px";label.textContent="Daily temperatures: "+modelDaily.source.join(" · ")+" multi-model median";box.replaceChildren(label);}\n const byDay=new Map();
+ const byDay=new Map();
  if(Array.isArray(hourly?.time)&&Array.isArray(hourly?.temperature_2m)){
   hourly.time.forEach((stamp,index)=>{const date=String(stamp).slice(0,10),value=Number(hourly.temperature_2m[index]);if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)||!Number.isFinite(value))return;if(!byDay.has(date))byDay.set(date,[]);byDay.get(date).push(value)});
  }
@@ -731,7 +731,7 @@ function renderSevenDay(day,hourly){
  if(!count){box.innerHTML='<div class="muted" style="padding:12px">The 7-day forecast is temporarily unavailable. Please try again shortly.</div>';return;}
  const validHigh=highs.slice(0,count).map(Number).filter(Number.isFinite),validLow=lows.slice(0,count).map(Number).filter(Number.isFinite);
  const min=Math.min(...validLow),max=Math.max(...validHigh),span=Math.max(1,max-min);
- box.innerHTML=times.slice(0,count).map((t,i)=>{
+ box.innerHTML=(modelMatches?'<div class="muted" style="font-size:10px;margin:0 0 8px 2px">Daily temperatures: '+modelDaily.source.join(" · ")+' multi-model median</div>':"")+times.slice(0,count).map((t,i)=>{
   const hi=Number(highs[i]),lo=Number(lows[i]),chance=Number(rain[i]??0);
   const left=Number.isFinite(lo)?Math.max(0,Math.min(100,(lo-min)/span*100)):0;
   const width=Number.isFinite(hi)&&Number.isFinite(lo)?Math.max(5,Math.min(100,(hi-lo)/span*100)):5;
