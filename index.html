@@ -277,7 +277,7 @@ img,svg,canvas{max-width:100%}
   }
   const request=(async()=>{
    const response=await nativeFetch(input,init);
-   if(response.ok){const body=await response.clone().text();try{localStorage.setItem(key,JSON.stringify({time:Date.now(),body}))}catch(e){}return {response,body}}
+   if(response.ok){const body=await response.clone().text();if(response.headers.get("x-northstar-cache")!=="STALE"){try{localStorage.setItem(key,JSON.stringify({time:Date.now(),body}))}catch(e){}}return {response,body}}
    if(stale)return {response:new Response(stale.body,{status:200,headers:{"content-type":"application/json","x-northstar-cache":"STALE"}}),body:stale.body};
    return {response,body:null};
   })();
