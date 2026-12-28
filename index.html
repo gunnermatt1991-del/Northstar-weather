@@ -199,6 +199,70 @@ img,svg,canvas{max-width:100%}
  .northstar-dock{bottom:5px}
  body{padding-bottom:75px}
 }
+
+/* Northstar Aurora redesign — premium glass, luminous blue and atmospheric sky */
+:root{--bg:#031126;--panel:#102b50;--line:#8acbff35;--muted:#b4c9e4;--text:#f7fbff;--blue:#83d7ff;--cyan:#43e5f4;--gold:#ffd56c}
+html{background:#031126}
+body{
+ background:
+ radial-gradient(ellipse 75% 48% at 92% 3%,rgba(0,210,255,.27),transparent 68%),
+ radial-gradient(ellipse 60% 38% at 5% 12%,rgba(24,102,255,.36),transparent 72%),
+ radial-gradient(ellipse 55% 42% at 72% 42%,rgba(0,255,196,.13),transparent 70%),
+ linear-gradient(155deg,#071b3d 0%,#06152e 48%,#020b1c 100%);
+}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.75;background:
+ radial-gradient(ellipse 42% 14% at 72% 8%,rgba(42,244,224,.22),transparent 72%),
+ radial-gradient(ellipse 36% 13% at 54% 15%,rgba(49,132,255,.24),transparent 75%),
+ radial-gradient(ellipse 50% 18% at 88% 22%,rgba(0,210,255,.12),transparent 75%);
+ filter:blur(18px)}
+.wrap{max-width:1080px;padding-top:calc(24px + env(safe-area-inset-top))}
+header{gap:18px;margin-bottom:24px}
+.logo{width:52px;height:52px;flex:0 0 52px;border-radius:50%;background:radial-gradient(circle at 35% 25%,#c8f5ff,#258cff 48%,#073a9a 100%);border:1px solid #a6e9ff99;box-shadow:0 0 18px #26bfffaa,0 0 42px #147dff66,inset 0 0 12px #fff7}
+.brand{font-size:clamp(18px,2.4vw,23px);letter-spacing:-.025em}
+.brand small{font-size:10px;letter-spacing:.22em;color:#c1d8f4}
+.search input{background:linear-gradient(120deg,#0b2b50dd,#0c2344dd);border-color:#91d8ff66;box-shadow:inset 0 1px 10px #0004,0 0 16px #087dff22;padding:14px 18px}
+.search button:not(.location-button),.theme-toggle{border-color:#9de6ff88;background:linear-gradient(135deg,#155a9c,#087bca 55%,#1551a2);box-shadow:0 0 18px #008dff66,inset 0 1px 0 #fff5}
+.card{background:linear-gradient(145deg,rgba(25,75,125,.78),rgba(8,27,58,.88));border:1px solid #9bdcff55;border-radius:25px;box-shadow:0 15px 42px #0005,0 0 24px #087bff16,inset 0 1px 0 #ffffff20;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.weather-hero{min-height:0;background:
+ radial-gradient(ellipse at 82% 10%,rgba(0,222,255,.32),transparent 42%),
+ radial-gradient(ellipse at 62% 48%,rgba(22,125,255,.2),transparent 54%),
+ linear-gradient(145deg,rgba(26,85,143,.88),rgba(6,25,58,.94) 75%);
+ border-color:#9ce9ff88;box-shadow:0 16px 45px #0006,0 0 28px #00aaff35,inset 0 1px 0 #ffffff35}
+.weather-hero:after{width:340px;height:340px;right:-110px;top:-160px;background:radial-gradient(circle,#a5edff26 0 20%,#36caff15 45%,transparent 70%)}
+.weather-hero .temp{font-weight:250;text-shadow:0 5px 22px #00152d88}
+.weather-hero .weather-icon{filter:drop-shadow(0 0 14px #bceeff88)}
+.weather-hero .condition{font-size:20px;text-shadow:0 2px 12px #00152d88}
+.metric{background:linear-gradient(145deg,#1b5685aa,#0a2b53bb);border:1px solid #8edaff55;border-radius:17px;box-shadow:inset 0 1px 0 #ffffff22,0 5px 18px #00152d33;padding:13px}
+.metric span{color:#c5ddf5;font-size:10px;letter-spacing:.13em}
+.metric strong{font-size:20px;text-shadow:0 2px 10px #00152d88}
+.side-title,.section-head h2{letter-spacing:-.015em}
+.tag{background:#50baff20;border-color:#7acbff55;color:#d6efff}
+.mini-stat{border-color:#9bdcff26}
+.mini-stat strong{color:#f5fbff}
+.sunbar{height:7px;background:#b8dcff22;box-shadow:0 0 12px #5ebdff22}
+.sunbar i{background:linear-gradient(90deg,#35c9ff,#e7f5ff 48%,#ffd46d);box-shadow:0 0 12px #65caff99}
+.northstar-dock{width:min(680px,calc(100% - 24px));padding:9px 10px;border-radius:27px;border:1px solid #8edbff66;background:rgba(4,23,51,.9);box-shadow:0 12px 38px #0008,0 0 22px #008cff35,inset 0 1px 0 #ffffff22}
+.dock-item{color:#c2d8f1;border-radius:20px;padding:8px 3px}
+.dock-item span{font-size:22px;filter:drop-shadow(0 0 5px #51bfff44)}
+.dock-item.active{background:linear-gradient(145deg,#1476c9,#124b91);color:#fff;box-shadow:0 0 20px #168dff88,inset 0 1px 0 #ffffff55}
+.dock-item.active span{filter:drop-shadow(0 0 7px #a8edff)}
+.alert,.hour,.day,.minute-step{background:linear-gradient(145deg,#17375caa,#0b2344bb);border-color:#83cfff30}
+.forecast-details{background:#0b2442aa;border-color:#83cfff35}
+.integrated-frame{border-color:#8bdcff55;box-shadow:0 8px 24px #0004}
+.footer{color:#9cb8d7}
+@media(max-width:720px){
+ .wrap{padding-left:13px;padding-right:13px}
+ .card{border-radius:22px}
+ .weather-hero{padding:19px}
+ .metrics{gap:9px}
+ .metric{padding:12px}
+ .northstar-dock{width:calc(100% - 20px);bottom:calc(8px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:no-preference){
+ .logo{animation:northstarGlow 5s ease-in-out infinite}
+ @keyframes northstarGlow{0%,100%{box-shadow:0 0 18px #26bfff88,0 0 42px #147dff55,inset 0 0 12px #fff7}50%{box-shadow:0 0 24px #26dfffcc,0 0 54px #147dff88,inset 0 0 15px #fff9}}
+}
+
 </style></head>
 <body><div class="wrap">
 <header><div class="brand"><div class="logo"><img src="./icon.svg" alt="" aria-hidden="true"></div><div>Northstar Weather<small>FORECASTS · PATTERNS · PERSPECTIVE</small></div></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode">☀ Light mode</button><a href="./premium.html" style="color:#d8eaff;text-decoration:none;border:1px solid #8bbfff55;border-radius:99px;padding:9px 14px;background:#203252">✦ Premium</a></div><form class="search" id="searchForm"><input id="locationInput" value="Kettering" aria-label="Search town or city" placeholder="Search a town or city"><button type="button" class="location-button" id="useCurrentLocation" aria-label="Use my current location" title="Use my current location">◎</button><button type="submit">Search</button></form></header>
@@ -957,5 +1021,5 @@ for(const id of Object.values(pushIds))$(id)?.addEventListener("change",async()=
 try{const saved=JSON.parse(localStorage.getItem(pushPrefsKey)||"null");if(saved)for(const [key,id] of Object.entries(pushIds))if(typeof saved[key]==="boolean")$(id).checked=saved[key]}catch{}
 $("alertLocationName").textContent="Alerts will follow "+(place.country?place.name+", "+place.country:place.name)+".";
 refreshPushUi();
-const themeToggle=document.getElementById("themeToggle");function applyTheme(theme){document.documentElement.dataset.theme=theme;const light=theme==="light";themeToggle.textContent=light?"☾ Dark mode":"☀ Light mode";themeToggle.setAttribute("aria-label",light?"Switch to dark mode":"Switch to light mode");const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=light?"#edf3fb":"#081225"}let savedTheme="dark";try{savedTheme=localStorage.getItem("northstar-theme")==="light"?"light":"dark"}catch(e){}applyTheme(savedTheme);themeToggle.addEventListener("click",()=>{const next=document.documentElement.dataset.theme==="light"?"dark":"light";applyTheme(next);try{localStorage.setItem("northstar-theme",next)}catch(e){}});setInterval(updateDayNightIcon,15000);load();setInterval(loadHomeWarning,5*60*1000);if("serviceWorker"in navigator&&location.protocol==="https:"){let refreshing=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!refreshing){refreshing=true;location.reload()}});addEventListener("load",async()=>{try{const registration=await navigator.serviceWorker.register("./sw.js?v=119",{updateViaCache:"none"});await registration.update()}catch(e){}})}
+const themeToggle=document.getElementById("themeToggle");function applyTheme(theme){document.documentElement.dataset.theme=theme;const light=theme==="light";themeToggle.textContent=light?"☾ Dark mode":"☀ Light mode";themeToggle.setAttribute("aria-label",light?"Switch to dark mode":"Switch to light mode");const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=light?"#edf3fb":"#081225"}let savedTheme="dark";try{savedTheme=localStorage.getItem("northstar-theme")==="light"?"light":"dark"}catch(e){}applyTheme(savedTheme);themeToggle.addEventListener("click",()=>{const next=document.documentElement.dataset.theme==="light"?"dark":"light";applyTheme(next);try{localStorage.setItem("northstar-theme",next)}catch(e){}});setInterval(updateDayNightIcon,15000);load();setInterval(loadHomeWarning,5*60*1000);if("serviceWorker"in navigator&&location.protocol==="https:"){let refreshing=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!refreshing){refreshing=true;location.reload()}});addEventListener("load",async()=>{try{const registration=await navigator.serviceWorker.register("./sw.js?v=120",{updateViaCache:"none"});await registration.update()}catch(e){}})}
 </script></body></html>
