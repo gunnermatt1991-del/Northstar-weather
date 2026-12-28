@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#123b70"/><stop offset=".5" stop-color="#3c78a7"/><stop offset=".76" stop-color="#f1a76c"/><stop offset="1" stop-color="#102b4c"/></linearGradient>
+ <radialGradient id="sun"><stop stop-color="#fff4ce" stop-opacity=".95"/><stop offset=".32" stop-color="#ffd69a" stop-opacity=".5"/><stop offset="1" stop-color="#ffc078" stop-opacity="0"/></radialGradient>
+ <linearGradient id="water" x2="0" y2="1"><stop stop-color="#467b9c"/><stop offset="1" stop-color="#071d3c"/></linearGradient>
+ <filter id="soft"><feGaussianBlur stdDeviation="22"/></filter>
+</defs>
+<rect width="1200" height="760" fill="url(#sky)"/>
+<circle cx="900" cy="360" r="300" fill="url(#sun)"/>
+<g fill="#eaf5ff" opacity=".45" filter="url(#soft)">
+ <path d="M-40 220 Q100 90 250 190 Q360 40 510 180 Q660 80 780 190 Q920 90 1080 180 L1240 290 L1240 410 L-40 410Z"/>
+ <path d="M420 260 Q550 130 680 220 Q800 120 920 230 Q1030 160 1190 260 L1240 390 L400 390Z"/>
+</g>
+<path d="M0 510 Q160 470 310 510 T610 500 T900 485 T1200 510 L1200 760H0Z" fill="url(#water)"/>
+<path d="M0 555 Q140 530 270 560 T540 550 T850 540 T1200 560" fill="none" stroke="#f7c99c" stroke-opacity=".5" stroke-width="5"/>
+<g fill="#061a32"><path d="M0 560l70-120 50 120 65-170 75 170 65-120 60 120 80-180 85 180 75-125 70 125 75-165 75 165 60-110 70 110 70-155 80 155v200H0Z"/></g>
+<rect width="1200" height="760" fill="#071d3d" opacity=".26"/>
+</svg>
