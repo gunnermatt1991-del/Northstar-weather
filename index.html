@@ -354,6 +354,47 @@ header>div:nth-child(2){justify-self:end}
  .weather-hero .northstar-precip-control{white-space:nowrap;font-size:13px}
 }
 
+
+/* Northstar 2027 glass system — shared across every in-app view */
+:root{--glass-bg:rgba(13,35,67,.72);--glass-hi:rgba(37,91,139,.58);--glass-line:rgba(151,220,255,.42);--glass-glow:rgba(26,174,255,.17);--glass-muted:#c0d4ec;--glass-radius:24px}
+html{background:#04142c;scroll-behavior:smooth}
+body{background:radial-gradient(ellipse 80% 38% at 88% 0%,rgba(0,214,224,.2),transparent 70%),radial-gradient(ellipse 70% 35% at 12% 10%,rgba(29,102,255,.25),transparent 75%),linear-gradient(155deg,#061a3b,#06152d 55%,#020b1d)!important;color:#f5faff}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url("./aurora-sky.svg") center top/cover no-repeat;opacity:.55}
+.wrap{max-width:1120px;padding-left:clamp(14px,3vw,30px);padding-right:clamp(14px,3vw,30px)}
+.card,.section,.forecast-details,.chart-card,.weather-hero+.card{background:linear-gradient(145deg,rgba(32,78,124,.68),rgba(7,27,57,.83))!important;border:1px solid var(--glass-line)!important;border-radius:var(--glass-radius)!important;box-shadow:0 14px 38px rgba(0,8,25,.34),0 0 22px var(--glass-glow),inset 0 1px 0 rgba(255,255,255,.17)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.weather-hero{background:linear-gradient(180deg,rgba(8,32,66,.28),rgba(5,24,52,.94)),url("./weather-hero-sky.svg") center 28%/cover no-repeat!important;border-color:#9deaffaa!important;box-shadow:0 16px 44px #0007,0 0 25px #13baff35,inset 0 1px 0 #fff5!important}
+.weather-hero .metric,.metric,.hour,.day,.alert,.forecast-details>section{background:linear-gradient(145deg,rgba(37,99,149,.55),rgba(9,37,72,.76))!important;border:1px solid rgba(143,213,255,.32)!important;border-radius:17px!important;box-shadow:inset 0 1px 0 #ffffff20,0 5px 16px #00152d35}
+.side-title,.section-head h2,.forecast-details>summary{color:#f5fbff}
+.eyebrow,.tag{color:#b9e9ff}
+.tag{background:#55bfff20;border-color:#8edbff55}
+.search input{background:rgba(5,25,55,.82)!important;border-color:#8bd8ff66!important;box-shadow:inset 0 2px 9px #0005,0 0 14px #008cff17}
+.search button,.control,.theme-toggle{background:linear-gradient(145deg,#155b9c,#0a3970)!important;border:1px solid #8bdcff77!important;box-shadow:0 0 15px #008cff25,inset 0 1px 0 #ffffff30}
+.brand{letter-spacing:-.02em}.logo{border-radius:50%!important;border:1px solid #a7eaffaa!important;box-shadow:0 0 22px #19bfff99,inset 0 0 14px #fff6!important}
+.northstar-dock{width:min(700px,calc(100% - 24px));padding:9px 10px;background:rgba(4,20,46,.88)!important;border:1px solid #91dfff77!important;box-shadow:0 12px 38px #0008,0 0 22px #008cff2b,inset 0 1px 0 #ffffff20!important;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+.dock-item{color:#c5d9ef}.dock-item.active{background:linear-gradient(145deg,#147bd0,#124b91)!important;color:#fff!important;box-shadow:0 0 18px #168dff66,inset 0 1px 0 #fff5}
+.dock-item:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #a8eaff!important;outline-offset:3px}
+#weather-map .integrated-frame,.integrated-frame{border:1px solid #8edaff66!important;border-radius:18px!important;box-shadow:0 8px 25px #0005}
+#weather-charts .chart{border-radius:16px;background:rgba(4,20,44,.32)}
+#weather-warnings .official-warning-feed,#weather-warnings .alerts{color:#f5faff}
+#weather-settings .mini-stat{border-color:#9bdcff35}
+#weather-settings input,#weather-settings select,#weather-settings textarea{accent-color:#38c8ff}
+#weather-settings .control{border-radius:14px}
+.footer{color:#a9bfd9}
+@media(max-width:700px){
+ .wrap{padding-left:13px;padding-right:13px}
+ .card,.section,.chart-card{border-radius:21px!important}
+ .northstar-dock{bottom:calc(8px + env(safe-area-inset-bottom));width:calc(100% - 18px)}
+ .dock-item{min-height:60px}
+ .dock-item small{font-size:10px}
+ .weather-hero{padding:20px!important}
+ .weather-hero .metric{min-width:0}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+@media(hover:none){.card,.section,.chart-card{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}}
+
 </style></head>
 <body><div class="wrap">
 <header><div class="brand"><div class="logo"><img src="./icon.svg" alt="" aria-hidden="true"></div><div>Northstar Weather<small>FORECASTS · PATTERNS · PERSPECTIVE</small></div></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode">☀ Light mode</button><a href="./premium.html" style="color:#d8eaff;text-decoration:none;border:1px solid #8bbfff55;border-radius:99px;padding:9px 14px;background:#203252">✦ Premium</a></div><form class="search" id="searchForm"><input id="locationInput" value="Kettering" aria-label="Search town or city" placeholder="Search a town or city"><button type="button" class="location-button" id="useCurrentLocation" aria-label="Use my current location" title="Use my current location">◎</button><button type="submit">Search</button></form></header>
